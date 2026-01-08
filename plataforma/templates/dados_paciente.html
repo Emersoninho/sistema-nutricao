@@ -1,0 +1,258 @@
+{% extends 'base_plataforma.html' %}
+{% load static %}
+
+{% block plataforma %}
+
+    {% if messages %}
+        <br>
+        {% for message in messages %}
+            <div class="alert {{message.tags}}">
+                {{message}}
+            </div>
+        {% endfor %}
+    {% endif %}
+    <br>
+             <h2 class="titulo" style="color: #28a745;">📊 Avaliação Física e Medidas</h2>        
+    <div class="row mt-4">
+        <div class="col-md-3">
+            {% if paciente.foto %}
+                <img src="{{paciente.foto.url}}" class="img-fluid rounded-circle" style="width: 120px; height: 120px; object-fit: cover; border: 3px solid #28a745;">
+            {% elif paciente.sexo == "M" %}
+                <img src="{% static 'plataforma/img/perfil2.png' %}" width="120px">
+            {% else %}
+                <img src="{% static 'plataforma/img/perfil1.png' %}" width="120px">
+            {% endif %}
+        </div>
+        <div class="col-md-9 dados descricao">
+            <h4>{{paciente.nome}}</h4>
+            <h6>{{paciente.idade}} Anos | {{paciente.get_sexo_display}}</h6>
+            
+            {% if imc %}
+                <div class="mt-2">
+                    <span class="badge badge-info" style="font-size: 0.9em; padding: 8px;">IMC: {{ imc|floatformat:1 }}</span>
+                    <span class="badge 
+                        {% if imc_classe == 'Peso normal' %} badge-success 
+                        {% elif imc_classe == 'Sobrepeso' %} badge-warning 
+                        {% else %} badge-danger {% endif %}" 
+                        style="font-size: 0.9em; padding: 8px;">
+                        {{ imc_classe }}
+                    </span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    <hr>
+
+    <div class="row">
+        <div class="col-md-12">
+            <button type="button" class="btn btn-success" data-toggle="modal" data-target="#modal">
+                <i class="fas fa-weight"></i> Nova Avaliação de Medidas
+            </button>
+        </div>
+    </div>
+    <br>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Histórico de Medições</h5>
+            <table class="table table-hover">
+                <thead class="thead-dark">
+                    <tr>
+                        <th scope="col">Peso</th>
+                        <th scope="col">Altura</th>
+                        <th scope="col">% Gordura</th>
+                        <th scope="col">% Músculo</th>
+                        <th scope="col">Data</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dado in dados_paciente %}
+                        <tr>
+                            <th scope="row">{{dado.peso}} Kg</th>
+                            <td>{{dado.altura}} cm</td>
+                            <td><span class="text-danger">▼</span> {{dado.percentual_gordura}}%</td>
+                            <td><span class="text-success">▲</span> {{dado.percentual_musculo}}%</td>
+                            <td>{{dado.data|date:"d/m/Y"}}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card-dashboard mb-4" style="padding: 20px; background-color: #f8f9fa; border-radius: 10px; border: 1px solid #ddd;">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h4 class="titulo">🚀 Progresso da Meta</h4>
+                <p class="text-muted">Meta definida: <strong>{{paciente.peso_meta}} Kg</strong></p>
+            </div>
+            <div class="col-md-6 text-right">
+                {% if progresso >= 100 %}
+                    <span class="badge badge-success" style="font-size: 1em; padding: 10px;">⭐ Meta Atingida!</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="progress" style="height: 35px; border-radius: 10px; background-color: #e9ecef;">
+            <div class="progress-bar progress-bar-striped progress-bar-animated {% if progresso >= 100 %} bg-warning {% else %} bg-success {% endif %}" 
+            role="progressbar" 
+            style="width: {{ progresso|stringformat:'.2f' }}%; transition: width 1.5s ease-in-out;" 
+            aria-valuenow="{{ progresso }}" 
+            aria-valuemin="0" 
+            aria-valuemax="100">
+            <span style="font-weight: bold; font-size: 1.1em; color: white;">{{ progresso|floatformat:0 }}%</span>
+        </div>
+        </div>
+    </div>
+
+    <hr>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <h4 class="titulo">Evolução do Peso</h4>
+            <div style="background-color: white; padding: 20px; border-radius: 10px; border: 1px solid #eee; height: 350px;">
+                <canvas id="myChart"></canvas>
+            </div>
+        </div>
+        <div class="col-md-4">
+             <h4 class="titulo">Dica do Nutri</h4>
+             <div class="alert alert-light" style="border-left: 5px solid #28a745;">
+                 Lembre-se de realizar a pesagem sempre no mesmo horário (preferencialmente em jejum) para dados mais precisos.
+             </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">Registrar Novas Medidas</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form action="{% url 'dados_paciente' paciente.id %}" method="POST">{% csrf_token %}
+                        <div class="form-row">
+                            <div class='col-md'>
+                                <label>Peso Atual (Kg)</label>
+                                <input type="number" step="0.1" class="form-control" name="peso" required>
+                            </div>
+                            <div class='col-md'>
+                                <label>Altura (cm)</label>
+                                <input type="number" class="form-control" name="altura" required>
+                            </div>
+                        </div>
+                        <br>
+                        <div class="form-row">
+                            <div class='col-md'>
+                                <label>% Gordura</label>
+                                <input type="number" step="0.1" class="form-control" name="gordura" required>
+                            </div>
+                            <div class='col-md'>
+                                <label>% Músculo</label>
+                                <input type="number" step="0.1" class="form-control" name="musculo" required>
+                            </div>
+                        </div>
+                         <br>
+                        <h4 class="titulo">Dados laboratoriais</h4>
+                        <div class="form-row">
+                            <div class='col-md'>
+                            
+                                    <label for="validationServerUsername">Colesterol HDL</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" placeholder="--" name="hdl">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text" id="inputGroupPrepend3">mg/dL</span>
+                                        </div>
+                                    </div>
+                                                            
+                            </div>
+
+                            <div class='col-md'>
+                            
+                                    <label for="validationServerUsername">Colesterol LDL</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" placeholder="--" name="ldl">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text" id="inputGroupPrepend3">mg/dL</span>
+                                        </div>
+                                    </div>
+                                                            
+                            </div>
+
+                            
+                        </div>
+                        <br>
+                        <div class="form-row">
+                            <div class='col-md'>
+                            
+                                    <label for="validationServerUsername">Colesterol total</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" placeholder="--" name="ctotal">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text" id="inputGroupPrepend3">mg/dL</span>
+                                        </div>
+                                    </div>
+                                                            
+                            </div>
+
+                            <div class='col-md'>
+                            
+                                    <label for="validationServerUsername">Triglicerídios</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" placeholder="--" name="triglicerídios">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text" id="inputGroupPrepend3">mg/dL</span>
+                                        </div>
+                                    </div>
+                                                            
+                            </div>
+
+                            
+                        </div>
+
+                        <br>
+                        <hr>
+                        <label><strong>Alvo: Peso Meta (Kg)</strong></label>
+                        <input type="number" step="0.1" class="form-control" name="peso_meta" value="{{paciente.peso_meta|floatformat:1}}">
+                        <br>
+                        <button type="submit" class="btn btn-success btn-block">Salvar Evolução</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        fetch("/grafico_peso/{{paciente.id}}/", {
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{csrf_token}}' }
+        }).then(result => result.json())
+          .then(data_paciente => {
+            const ctx = document.getElementById('myChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data_paciente['labels'],
+                    datasets: [{
+                        label: 'Peso (Kg)',
+                        data: data_paciente['peso'],
+                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                        borderColor: '#28a745',
+                        borderWidth: 4,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: false } }
+                }
+            });
+        });
+    </script>
+        
+{% endblock %}

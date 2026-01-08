@@ -1,0 +1,168 @@
+{% extends 'base_plataforma.html' %}
+{% load static %}
+{% load meus_filtros %} 
+
+{% block plataforma %}
+
+    {% if messages %}
+        <br>
+        {% for message in messages %}
+            <div class="alert {{message.tags}}">
+                {{message}}
+            </div>
+        {% endfor %}
+    {% endif %}
+    <br>
+    <h2 class="titulo" style="color: #28a745;">🍎 Plano Alimentar Personalizado</h2>
+    <hr>
+    <div class="row">
+        <div class="col-md-3">
+            {% if paciente.foto %}
+                <img src="{{paciente.foto.url}}" class="img-fluid rounded-circle" style="width: 100px; height: 100px; object-fit: cover;">
+            {% elif paciente.sexo == "M" %}
+                <img src="{% static 'plataforma/img/perfil2.png' %}" width="100px">
+            {% else %}
+                <img src="{% static 'plataforma/img/perfil1.png' %}" width="100px">
+            {% endif %}
+        </div>
+
+        <div class="col-md-9 dados descricao">
+            <h4>{{paciente.nome}}</h4>
+            <h6>{{paciente.idade}} Anos</h6>
+        </div>
+    </div>
+    <hr>
+
+    <button type="button" class="btn btn-outline-success" data-toggle="modal" data-target="#modal">
+        <i class="fas fa-plus"></i> Adicionar Refeição/Opção
+    </button>
+
+    <a href="{% url 'exportar_pdf' paciente.id %}" class="btn btn-outline-danger">
+        <i class="fas fa-file-pdf"></i> Exportar PDF
+    </a>
+    <a href="{% url 'enviar_plano_email' paciente.id %}" class="btn btn-primary">
+        <i class="fas fa-envelope"></i> Enviar por E-mail
+    </a>
+    <a href="https://api.whatsapp.com/send?phone=55{{ paciente.telefone|apenas_numeros }}&text=Olá%20{{ paciente.nome }},%20sou%20seu%20nutricionista.%20Acabei%20de%20gerar%20seu%20plano%20alimentar!" 
+        target="_blank" 
+        class="btn btn-success" 
+        style="background-color: #25d366; border-color: #25d366;">
+        <i class="fab fa-whatsapp"></i> WhatsApp
+    </a>
+    <br>
+    <br>
+
+    <div class="fundo-alimentar">
+        {% for refei in refeicao %} 
+            <div class="refeicao mb-4" style="border: 1px solid #ddd; border-radius: 10px; overflow: hidden;">
+                <div class="head-refeicao" style="background-color: #f8f9fa; padding: 15px;">
+                    <span style="font-weight: bold; font-size: 1.2rem;">{{refei.titulo}}</span>
+                    
+                    <span class="badge badge-primary ml-2" style="font-size: 1em; padding: 8px 12px;">Carboidrato: {{refei.carboidratos}}g</span>
+                    <span class="badge badge-danger" style="font-size: 1em; padding: 8px 12px;">Proteina: {{refei.proteinas}}g</span>
+                    <span class="badge badge-warning text-dark" style="font-size: 1em; padding: 8px 12px;">Gordura: {{refei.gorduras}}g</span>
+
+                    <span style="float: right; color: #666;"><i class="far fa-clock"></i> {{refei.horario}}</span>
+                </div>
+
+                <div class="body-refeicao" style="padding: 15px; background-color: white;">
+                    {% for opc in opcoes %} 
+                        {% if opc.refeicao == refei %} 
+                            <div class="opcao mb-3 p-2" style="border-bottom: 1px solid #eee;">
+                                <div class="row align-items-center">
+                                    <div class="col-md-2">
+                                        {% if opc.imagem %}
+                                            <img width="100%" src="{{opc.imagem.url}}" style="border-radius: 5px;">
+                                        {% else %}
+                                            <img width="100%" src="{% static 'plataforma/img/food_default.png' %}" style="border-radius: 5px;"> 
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-10">
+                                        <h6>Descrição:</h6>
+                                        <p style="margin-bottom: 0;">{{opc.descricao}}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <br>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="alert alert-info text-center">Nenhuma refeição cadastrada para este paciente.</div>
+        {% endfor %}
+    </div>
+
+    <div class="modal fade" id="modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="titulo">Configurar Plano</h3>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                
+                <div class="modal-body">
+                    <h4 class="titulo">Adicionar refeição</h4>
+                    <br>
+                    <button type="button" class="btn btn-outline-success" onclick="exibe_refeicao()">+ Nova refeição</button>
+                    <button type="button" class="btn btn-outline-success" onclick="exibe_opcao()">+ Nova opção</button>
+                    <br><br>
+                    
+                    <div id="form-refeicao" style="display: block;">
+                        <form action="{% url 'refeicao' paciente.id %}" method="POST">{% csrf_token %}
+                            <label>Título</label>
+                            <input type="text" class="form-control" placeholder="Ex: Café da manhã" name="titulo">
+                            <br>
+                            <label>Horário</label>
+                            <input type="time" class="form-control" name="horario">
+                            
+                            <h4 class="titulo">Macros nutrientes estimados</h4>
+                            <div class="row">
+                                <div class="col-md-4"><label>carboidratos</label><input type="number" class="form-control" name="carboidratos"></div>
+                                <div class="col-md-4"><label>Proteinas</label><input type="number" class="form-control" name="proteinas"></div>
+                                <div class="col-md-4"><label>Gorduras</label><input type="number" class="form-control" name="gorduras"></div>
+                            </div>
+                            <br>
+                            <input type="submit" value="Cadastrar Refeição" class="btn btn-success">
+                        </form>
+                    </div>
+
+                    <div id="form-opcao" style="display: none;">
+                        <form action="{% url 'opcao' paciente.id %}" method="POST" enctype='multipart/form-data'> <!--enctype para enviar arquivos e funcionar-->
+                            {% csrf_token %}
+                            <label>Selecione a refeição</label>
+                            <select class="form-control" name="refeicao">
+                                {% for refei in refeicao %}
+                                    <option value="{{refei.id}}">{{refei.titulo}}</option>
+                                {% endfor %}
+                            </select>
+                            <br>
+                            <label>Imagem</label>
+                            <input type="file" class="form-control" name="imagem">
+                            <br>
+                            <label>Descrição</label>
+                            <textarea class="form-control" name='descricao'></textarea>
+                            <br>
+                            <input type="submit" value="Cadastrar Opção" class="btn btn-success">
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function exibe_refeicao(){
+            document.getElementById('form-refeicao').style.display = "block"
+            document.getElementById('form-opcao').style.display = "none"
+        }
+
+        function exibe_opcao(){
+            document.getElementById('form-refeicao').style.display = "none"
+            document.getElementById('form-opcao').style.display = "block"
+        }
+    </script>
+
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base_plataforma.html' %}
+{% load static %}
+
+{% block plataforma %}
+
+    {% if messages %}
+        <br>
+        {% for message in messages %}
+            <div class="alert {{message.tags}}">
+                {{message}}
+            </div>
+        {% endfor %}
+    {% endif %}
+    <br>
+    <h1 class="titulo">Escolha o paciente</h1>
+    <div class="row">
+        {% for paciente in pacientes %}
+            <div class="col-md-4">
+                <a href="{% url 'plano_alimentar' paciente.id %}" class="link-hover">
+                    <div class="card-paciente">
+                        <div class="foto-perfil">
+                            {% if paciente.foto %}
+                                <img src="{{ paciente.foto.url }}" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover;">
+                            {% else %}
+                                {% if paciente.sexo == "M" %}
+                                    <img src="{% static 'plataforma/img/perfil2.png' %}" width="70px">
+                                {% else %}
+                                    <img src="{% static 'plataforma/img/perfil1.png' %}" width="70px">
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        <br>
+                        <div style="width: 100%; max-width: 100%; overflow: hidden; padding: 0 10px;">
+                            <p class="dados" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 0;" title="{{paciente.email}}">
+                                {{paciente.email}}
+                            </p>
+                        </div>
+                        <p class="dados">{{paciente.idade}} Anos</p>
+                        
+                        <p class="dados" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 10px;" title="{{paciente.email}}">
+                            {{paciente.email}}
+                        </p>
+                        
+                    </div>
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+
+{% endblock %}

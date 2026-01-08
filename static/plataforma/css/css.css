@@ -1,0 +1,85 @@
+.card-lateral{
+
+    background-color: #27DB8F;
+    margin-top: 20px;
+    padding: 10px;
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    box-shadow: 5px 5px 5px gray;
+
+}
+
+.link-lateral:hover{
+    text-decoration: none;
+}
+
+.titulo{
+
+    color: #27DB8F;
+
+}
+
+.card-paciente {
+    background-color: #EAEAEA;
+    width: 100%;           /* Mude para 100% para preencher a coluna do Bootstrap */
+    max-width: 300px;      /* Define um tamanho máximo para o quadrado não virar um retângulo */
+    min-height: 280px;     /* Garante que todos os cards tenham a mesma altura */
+    box-shadow: 3px 3px 3px gray;
+    padding: 20px;
+    color: black;
+    margin: 10px auto;     /* Centraliza e dá espaçamento entre os cards */
+    overflow: hidden;      /* TRAVA: Tudo o que tentar sair do quadrado será escondido */
+}
+
+.dados {
+    font-weight: bold;
+    word-wrap: break-word; /* Se o texto for grande, ele tenta quebrar a linha */
+    text-align: center;
+}
+
+.link-hover:hover{
+    text-decoration: none;
+}
+
+/* Localize onde está o .foto-perfil e substitua por isso: */
+.foto-perfil {
+    width: 100px;         /* Define a largura do círculo */
+    height: 100px;        /* Define a altura do círculo */
+    border-radius: 50%;   /* Deixa a borda redonda */
+    overflow: hidden;     /* Esconde o que sobrar da foto fora do círculo */
+    margin: 0 auto;       /* Centraliza o círculo dentro do card */
+    display: flex;        /* Ajuda a alinhar a imagem internamente */
+    justify-content: center;
+    align-items: center;
+    border: 3px solid #27DB8F; /* Opcional: uma bordinha verde para dar estilo */
+}
+
+/* ADICIONE esta regra logo abaixo para controlar a foto em si */
+.foto-perfil img {
+    width: 100%;          /* A foto ocupa 100% da largura do círculo */
+    height: 100%;         /* A foto ocupa 100% da altura do círculo */
+    object-fit: cover;    /* A mágica: corta a foto sem distorcer o rosto */
+}
+
+.dados{
+    font-weight: bold;
+}
+
+.descricao{
+
+    margin-left: -12%;
+
+}
+
+@media (max-width: 1300px)
+{
+
+    .descricao{
+
+        margin-left: 1px;
+    
+    }
+
+}

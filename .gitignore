@@ -1,0 +1,28 @@
+# Ambiente Virtual
+venv/
+env/
+.venv/
+
+# Django - Arquivos Locais/Segurança
+.env
+db.sqlite3
+local_settings.py
+
+# Arquivos de Cache do Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Arquivos de mídia (fotos dos pacientes que você subiu nos testes)
+media/
+
+# Pasta de arquivos estáticos coletados
+staticfiles/
+
+# Logs de erro
+*.log
+
+# Arquivos do Sistema Operacional e Editores
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,63 @@
+{% extends 'base_plataforma.html' %}
+
+{% block plataforma %}
+<div class="container">
+    <br>
+    <h3>Editar Paciente: {{paciente.nome}}</h3>
+    <hr>
+    <form action="{% url 'editar_paciente' paciente.id %}" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <label>Nome:</label>
+        <input type="text" name="nome" class="form-control" value="{{paciente.nome}}">
+        <br>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <label>E-mail:</label>
+                <input type="email" name="email" class="form-control" value="{{paciente.email}}">
+            </div>
+            <div class="col-md-6">
+                <label>Telefone:</label>
+                <input type="text" name="telefone" class="form-control" value="{{paciente.telefone}}">
+            </div>
+        </div>
+        <br>
+
+        <div class="row">
+            <div class="col-md-6">
+                <label>Idade:</label>
+                <input type="number" name="idade" class="form-control" value="{{paciente.idade}}">
+            </div>
+            <div class="col-md-6">
+                <label>Sexo:</label>
+                <select name="sexo" class="form-control">
+                    <option value="M" {% if paciente.sexo == "M" %}selected{% endif %}>Masculino</option>
+                    <option value="F" {% if paciente.sexo == "F" %}selected{% endif %}>Feminino</option>
+                </select>
+            </div>
+        </div>
+        <br>
+
+        <label>Foto de Perfil (deixe em branco para manter a atual):</label>
+        <input type="file" name="foto" class="form-control">
+        <br>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-save"></i> Salvar Alterações
+            </button>
+            
+            <a href="{% url 'excluir_paciente' paciente.id %}" 
+               class="btn btn-danger" 
+               onclick="return confirm('ATENÇÃO! Tem certeza que deseja excluir permanentemente o paciente {{paciente.nome}}?')">
+                <i class="fas fa-trash-alt"></i> Excluir Paciente
+            </a>
+
+            <a href="{% url 'pacientes' %}" class="btn btn-secondary">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
